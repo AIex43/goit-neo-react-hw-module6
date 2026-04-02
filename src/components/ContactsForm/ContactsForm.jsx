@@ -1,41 +1,39 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
-import Navigation from "../Navigation/Navigation";
+import { Formik, Form, Field } from "formik";
+import * as Yup from "yup";
+import { nanoid } from "nanoid";
+import { useDispatch } from "react-redux";
+import { addContact } from "../../redux/contactsSlice";
 
-const HomePage = lazy(() => import("../../pages/HomePage/HomePage"));
-const MoviesPage = lazy(() => import("../../pages/MoviesPage/MoviesPage"));
-const MovieDetailsPage = lazy(() =>
-  import("../../pages/MovieDetailsPage/MovieDetailsPage")
-);
-const MovieCast = lazy(() =>
-  import("../../components/MovieCast/MovieCast")
-);
-const MovieReviews = lazy(() =>
-  import("../../components/MovieReviews/MovieReviews")
-);
-const NotFoundPage = lazy(() =>
-  import("../../pages/NotFoundPage/NotFoundPage")
-);
+const schema = Yup.object({
+  name: Yup.string().min(3).max(50).required(),
+  number: Yup.string().min(3).max(50).required(),
+});
 
-export default function App() {
+export default function ContactForm() {
+  const dispatch = useDispatch();
+
+  const handleSubmit = (values, actions) => {
+    dispatch(
+      addContact({
+        id: nanoid(),
+        ...values,
+      })
+    );
+
+    actions.resetForm();
+  };
+
   return (
-    <>
-      <Navigation />
-
-      <Suspense fallback={<p>Loading...</p>}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/movies" element={<MoviesPage />} />
-
-          {/* ✅ Nested routes */}
-          <Route path="/movies/:movieId" element={<MovieDetailsPage />}>
-            <Route path="cast" element={<MovieCast />} />
-            <Route path="reviews" element={<MovieReviews />} />
-          </Route>
-
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
-    </>
+    <Formik
+      initialValues={{ name: "", number: "" }}
+      validationSchema={schema}
+      onSubmit={handleSubmit}
+    >
+      <Form>
+        <Field name="name" placeholder="Name" />
+        <Field name="number" placeholder="Number" />
+        <button type="submit">Add</button>
+      </Form>
+    </Formik>
   );
 }

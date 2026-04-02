@@ -1,21 +1,20 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { getMovieCast } from "../../services/tmdb";
+import { useSelector } from "react-redux";
+import Contact from "../Contact/Contact";
 
-export default function MovieCast() {
-  const { movieId } = useParams();
-  const [cast, setCast] = useState([]);
+export default function ContactList() {
+  const contacts = useSelector(state => state.contacts.items);
+  const filter = useSelector(state => state.filters.name);
 
-  useEffect(() => {
-    getMovieCast(movieId).then(setCast);
-  }, [movieId]);
-
-  if (!cast.length) return <p>No cast info</p>;
+  const filteredContacts = contacts.filter(contact =>
+    contact.name.toLowerCase().includes(filter.toLowerCase())
+  );
 
   return (
     <ul>
-      {cast.map((actor) => (
-        <li key={actor.id}>{actor.name}</li>
+      {filteredContacts.map(contact => (
+        <li key={contact.id}>
+          <Contact contact={contact} />
+        </li>
       ))}
     </ul>
   );

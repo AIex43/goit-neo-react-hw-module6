@@ -1,17 +1,15 @@
-import { Link, useLocation } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { deleteContact } from "../../redux/contactsSlice";
 
-export default function MovieList({ movies }) {
-  const location = useLocation();
+export default function Contact({ contact }) {
+  const dispatch = useDispatch();
 
   return (
-    <ul>
-      {movies.map(({ id, title }) => (
-        <li key={id}>
-          <Link to={`/movies/${id}`} state={{ from: location }}>
-            {title}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div>
+      {contact.name}: {contact.number}
+      <button onClick={() => dispatch(deleteContact(contact.id))}>
+        Delete
+      </button>
+    </div>
   );
 }

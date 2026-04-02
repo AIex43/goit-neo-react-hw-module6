@@ -1,25 +1,15 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { getMovieReviews } from "../../services/tmdb";
+import { useDispatch, useSelector } from "react-redux";
+import { changeFilter } from "../../redux/filtersSlice";
 
-export default function MovieReviews() {
-  const { movieId } = useParams();
-  const [reviews, setReviews] = useState([]);
-
-  useEffect(() => {
-    getMovieReviews(movieId).then(setReviews);
-  }, [movieId]);
-
-  if (!reviews.length) return <p>No reviews</p>;
+export default function SearchBox() {
+  const dispatch = useDispatch();
+  const filter = useSelector(state => state.filters.name);
 
   return (
-    <ul>
-      {reviews.map((r) => (
-        <li key={r.id}>
-          <h4>{r.author}</h4>
-          <p>{r.content}</p>
-        </li>
-      ))}
-    </ul>
+    <input
+      value={filter}
+      onChange={e => dispatch(changeFilter(e.target.value))}
+      placeholder="Search..."
+    />
   );
 }
